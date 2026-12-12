@@ -249,8 +249,8 @@ def migrate_sets(info_data: dict) -> None:
 
     # Source D: featured groups + membership
     group_rows = [
-        {"group_name": group_name, "image_path": group_data.get("image_path")}
-        for group_name, group_data in featured_data.items()
+        {"group_name": group_name, "image_path": group_data.get("image_path"), "position": position}
+        for position, (group_name, group_data) in enumerate(featured_data.items())
     ]
 
     for group_name, group_data in featured_data.items():

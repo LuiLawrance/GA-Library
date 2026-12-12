@@ -79,6 +79,10 @@ class FeaturedSetGroup(Base):
 
     group_name: Mapped[str] = mapped_column(Text, primary_key=True)
     image_path: Mapped[str | None] = mapped_column(Text)
+    # Position in the Featured Sets API's own list (newest release first).
+    # Without it, GET /api/sets/featured read groups back in Postgres's
+    # physical row order, which drifts on every upsert.
+    position: Mapped[int | None]
 
 
 class Set(Base):

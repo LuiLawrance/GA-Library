@@ -701,7 +701,10 @@ def load_featured_sets_data() -> dict:
 
 def _load_featured_sets_data_db() -> dict:
     with get_session() as session:
-        groups = session.execute(select(FeaturedSetGroup)).scalars().all()
+        groups = session.execute(
+            select(FeaturedSetGroup)
+            .order_by(FeaturedSetGroup.position.asc().nulls_last(), FeaturedSetGroup.group_name)
+        ).scalars().all()
         sets = session.execute(
             select(Set).where(Set.featured_group.isnot(None))
             .order_by(Set.featured_group, Set.featured_position)
@@ -1829,7 +1832,10 @@ def sync_featured_sets(debug: bool = False) -> dict:
         with get_session() as session:
             catalog_sync.upsert(
                 session, FeaturedSetGroup,
-                [{"group_name": g, "image_path": d["image_path"]} for g, d in featured.items()],
+                [
+                    {"group_name": g, "image_path": d["image_path"], "position": position}
+                    for position, (g, d) in enumerate(featured.items())
+                ],
                 ["group_name"],
             )
             catalog_sync.upsert(
